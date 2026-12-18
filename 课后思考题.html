@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>马克思主义基本原理 · 课后思考题</title>
+<style>
+:root{
+  --bg:#f2f4f9;--card:#fff;--ink:#1a2233;--ink-2:#4a5568;--muted:#8b95a7;
+  --line:#e6e9f0;--brand:#4c5bd4;--brand-soft:#eef0ff;
+  --shadow:0 1px 2px rgba(26,34,51,.04),0 8px 24px rgba(26,34,51,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:radial-gradient(900px 420px at 12% -8%,#e8ecff 0,rgba(232,236,255,0) 62%),var(--bg);
+  color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased;
+}
+.app{max-width:820px;margin:0 auto;padding:30px 20px 60px}
+.eyebrow{font-size:12px;letter-spacing:.14em;color:var(--brand);font-weight:600}
+h1{font-size:28px;margin:10px 0 8px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:14px;margin-bottom:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:22px 24px;margin-bottom:14px}
+.no{font-size:12.5px;color:var(--brand);background:var(--brand-soft);padding:3px 9px;border-radius:6px;font-weight:600;display:inline-block}
+.q{font-size:17.5px;line-height:1.8;margin:12px 0 14px;white-space:pre-wrap}
+textarea{
+  width:100%;min-height:110px;resize:vertical;border:1.5px solid var(--line);border-radius:12px;
+  padding:12px 14px;font-family:inherit;font-size:15px;line-height:1.7;color:var(--ink);
+  background:#fbfcfe;outline:none;transition:border-color .16s;
+}
+textarea:focus{border-color:var(--brand);background:#fff}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.cta{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:12px 22px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .18s}
+.btn-primary{background:var(--brand);color:#fff;box-shadow:0 6px 18px rgba(76,91,212,.26)}
+.btn-primary:hover{background:#3f4dc4}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--ink-2)}
+.btn-ghost:hover{background:#fff;border-color:#c9d0e8;color:var(--ink)}
+@media (max-width:720px){
+  .app{padding:20px 14px 44px}
+  h1{font-size:23px}
+  .card{padding:18px 17px}
+  .q{font-size:16.5px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="eyebrow">OPEN QUESTIONS</div>
+  <h1>课后思考题</h1>
+  <div class="sub">4 道主观题，没有标准答案。写下的内容只保存在本机浏览器里，可随时导出带走。</div>
+  <div id="list"></div>
+  <div class="cta">
+    <button class="btn btn-primary" id="exp">导出我的答案</button>
+    <button class="btn btn-ghost" id="clr">清空</button>
+  </div>
+</div>
+
+<script>
+var DATA = [
+  {no:"607", q:"分享一个马克思与恩格斯的友谊故事，同时思考恩格斯在马克思主义创立与发展的过程中起到了什么样的作用？"},
+  {no:"858", q:"你经历过的最有意义的实践活动。"},
+  {no:"1237", q:"任选图片中的一个问题进行回答，要求如下：\n请同学们最少找一个相关的案例或者事件，然后再加上自己的分析或者感受。\n（原题配图，导出时未包含图片）"},
+  {no:"1238", q:"请选择图片中的一个问题回答，具体要求如下：\n请同学们最少找一个相关的案例或者事件，然后再加上自己的分析或者感受。\n（原题配图，导出时未包含图片）"}
+];
+
+var KEY = 'quizbank::open-questions';
+var store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e){ store = {}; }
+
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){}
+}
+
+var list = document.getElementById('list');
+DATA.forEach(function(item){
+  var card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = '<span class="no">第 ' + item.no + ' 题</span>' +
+                   '<div class="q"></div>' +
+                   '<textarea placeholder="写下你的思路、案例或感受…"></textarea>' +
+                   '<div class="meta"><span class="st"></span><span class="cnt"></span></div>';
+  card.querySelector('.q').textContent = item.q;
+  var ta = card.querySelector('textarea');
+  var st = card.querySelector('.st');
+  var cnt = card.querySelector('.cnt');
+  ta.value = store[item.no] || '';
+
+  function refresh(){
+    cnt.textContent = ta.value.length + ' 字';
+    st.textContent = ta.value.trim() ? '已保存到本机' : '';
+  }
+  var timer = null;
+  ta.addEventListener('input', function(){
+    cnt.textContent = ta.value.length + ' 字';
+    clearTimeout(timer);
+    timer = setTimeout(function(){
+      store[item.no] = ta.value;
+      save();
+      st.textContent = '已保存到本机';
+    }, 400);
+  });
+  refresh();
+  list.appendChild(card);
+});
+
+document.getElementById('exp').addEventListener('click', function(){
+  var out = ['马克思主义基本原理 · 课后思考题', ''];
+  DATA.forEach(function(item){
+    out.push('第 ' + item.no + ' 题');
+    out.push(item.q);
+    var a = (store[item.no] || '').trim();
+    out.push('我的回答：' + (a || '（未填写）'));
+    out.push('');
+  });
+  var blob = new Blob(['\ufeff' + out.join('\r\n')], {type:'text/plain;charset=utf-8'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '课后思考题_我的答案.txt';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+});
+
+document.getElementById('clr').addEventListener('click', function(){
+  if(!confirm('确定清空全部已写内容？')) return;
+  store = {}; save();
+  document.querySelectorAll('textarea').forEach(function(t){
+    t.value = '';
+    t.dispatchEvent(new Event('input'));
+  });
+});
+</script>
+</body>
+</html>
